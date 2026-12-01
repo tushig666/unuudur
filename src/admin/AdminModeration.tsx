@@ -299,11 +299,15 @@ export const AdminSettings: React.FC = () => {
           </div>
           {adminSystemStatus?.supabaseConfigured ? (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#2878FF] px-2.5 py-1 bg-[#161616] rounded">
-              <CheckCircle2 className="w-3.5 h-3.5" /> SUPABASE CONFIGURED
+              <CheckCircle2 className="w-3.5 h-3.5" /> SUPABASE POSTGRESQL ACTIVE
+            </span>
+          ) : adminSystemStatus?.storageMode === 'unconfigured-production' ? (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#EF4444] px-2.5 py-1 bg-[#0A0A0A] border border-[#EF4444]/40 rounded">
+              <AlertCircle className="w-3.5 h-3.5 text-[#EF4444]" /> SUPABASE NOT CONFIGURED
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#A0A0A0] px-2.5 py-1 bg-[#0A0A0A] border border-[#242424] rounded">
-              <AlertCircle className="w-3.5 h-3.5 text-[#2878FF]" /> SERVER JSON STORE ACTIVE
+              <AlertCircle className="w-3.5 h-3.5 text-[#2878FF]" /> DEV LOCAL JSON STORE
             </span>
           )}
         </div>
@@ -312,33 +316,38 @@ export const AdminSettings: React.FC = () => {
           <p>
             Одоогийн идэвхтэй хадгалалт:{' '}
             <span className="text-[#FFFFFF] font-mono">
-              {adminSystemStatus?.databaseFile ?? 'data/unuudur-db.json'}
+              {adminSystemStatus?.storageMode ?? 'local-json'}
             </span>{' '}
-            (Express сервер талын баталгаажуулалт:{' '}
+            ({adminSystemStatus?.databaseFile ?? 'data/unuudur-db.json'}) · Админ баталгаажуулалт:{' '}
             <span className="text-[#FFFFFF] font-mono">
               {adminAuthStatus?.authSource === 'env' ? 'ADMIN_PASSWORD env' : 'scrypt DB hash'}
             </span>
-            ).
+            .
           </p>
           {!adminSystemStatus?.supabaseConfigured && (
             <p>
-              Supabase Postgres холболт одоогоор тохируулагдаагүй байна. Supabase руу шилжүүлэхийн тулд доорх алхмуудыг гүйцэтгэнэ үү:
+              Supabase PostgreSQL холболт тохируулагдаагүй байна. Production (Vercel) орчинд ажиллуулахын тулд доорх алхмуудыг гүйцэтгэнэ үү:
             </p>
           )}
         </div>
 
         <ol className="list-decimal list-inside space-y-1.5 text-xs text-[#A0A0A0] bg-[#0A0A0A] border border-[#242424] rounded-lg p-4">
           <li>
-            Supabase төслийн SQL Editor дээр <span className="font-mono text-[#FFFFFF]">supabase/schema.sql</span> файлыг ажиллуулж хүснэгт ба RLS бодлогуудыг үүсгэх.
+            Supabase төслийн SQL Editor дээр{' '}
+            <span className="font-mono text-[#FFFFFF]">
+              supabase/migrations/001_production_schema.sql
+            </span>{' '}
+            (эсвэл <span className="font-mono text-[#FFFFFF]">supabase/schema.sql</span>) файлыг ажиллуулж бүх хүснэгт, индекс, RPC ба RLS бодлогуудыг үүсгэх.
           </li>
           <li>
-            Серверийн орчны хувьсагчид <span className="font-mono text-[#FFFFFF]">SUPABASE_URL</span> болон{' '}
-            <span className="font-mono text-[#FFFFFF]">SUPABASE_SERVICE_ROLE_KEY</span> утгуудыг тохируулах (сервер талд хадгална).
+            Серверийн орчны хувьсагчид <span className="font-mono text-[#FFFFFF]">SUPABASE_URL</span>,{' '}
+            <span className="font-mono text-[#FFFFFF]">SUPABASE_SERVICE_ROLE_KEY</span>,{' '}
+            <span className="font-mono text-[#FFFFFF]">SUPABASE_STORAGE_BUCKET</span> утгуудыг тохируулах (зөвхөн сервер талд хадгална).
           </li>
           <li>
-            Админ имэйл ба нууц үгийг <span className="font-mono text-[#FFFFFF]">ADMIN_EMAIL</span>,{' '}
+            Админ нэвтрэлтийн <span className="font-mono text-[#FFFFFF]">ADMIN_EMAIL</span>,{' '}
             <span className="font-mono text-[#FFFFFF]">ADMIN_PASSWORD</span>,{' '}
-            <span className="font-mono text-[#FFFFFF]">SESSION_SECRET</span>-ээр дамжуулан баталгаажуулах.
+            <span className="font-mono text-[#FFFFFF]">SESSION_SECRET</span> хувьсагчдыг тохируулж баталгаажуулах.
           </li>
         </ol>
       </div>

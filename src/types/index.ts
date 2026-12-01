@@ -205,7 +205,7 @@ export interface AdminAuthStatus {
 }
 
 export interface SystemStatus {
-  storageMode: 'local-json' | 'supabase-configured';
+  storageMode: 'local-json' | 'supabase-configured' | 'supabase-postgresql' | 'unconfigured-production';
   supabaseConfigured: boolean;
   supabaseUrlPresent: boolean;
   supabaseServiceRolePresent: boolean;

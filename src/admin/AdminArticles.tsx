@@ -58,6 +58,7 @@ function blocksToText(article: Article): string {
       .map((b) => {
         if (b.type === 'heading') return `## ${b.content}`;
         if (b.type === 'quote') return `> ${b.content}${b.author ? ` — ${b.author}` : ''}`;
+        if (b.type === 'image') return `![${b.caption ?? ''}](${b.content})`;
         return b.content;
       })
       .join('\n\n');
@@ -93,8 +94,19 @@ function textToBlocks(raw: string): { content: string[]; structuredBody: Article
         content.push(inner);
       }
     } else {
-      structuredBody.push({ type: 'paragraph', content: chunk });
-      content.push(chunk);
+      const imgMatch = chunk.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+      if (imgMatch) {
+        const caption = imgMatch[1].trim();
+        const imgUrl = imgMatch[2].trim();
+        structuredBody.push({
+          type: 'image',
+          content: imgUrl,
+          caption: caption || undefined,
+        });
+      } else {
+        structuredBody.push({ type: 'paragraph', content: chunk });
+        content.push(chunk);
+      }
     }
   }
 
@@ -443,6 +455,22 @@ export const AdminArticles: React.FC = () => {
                     </blockquote>
                   );
                 }
+                if (b.type === 'image') {
+                  return (
+                    <figure key={i} className="space-y-1.5">
+                      <div className="aspect-[16/9] rounded-lg overflow-hidden border border-[#242424]">
+                        <EditorialImage
+                          src={b.content}
+                          alt={b.caption || editing.title || 'Preview'}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      {b.caption && (
+                        <figcaption className="text-xs text-[#A0A0A0]">{b.caption}</figcaption>
+                      )}
+                    </figure>
+                  );
+                }
                 return <p key={i}>{b.content}</p>;
               })}
             </div>
@@ -671,6 +699,21 @@ export const AdminArticles: React.FC = () => {
                         ))}
                       </select>
                     </div>
+
+                    <div>
+                      <label className="block text-[11px] text-[#A0A0A0] mb-1">
+                        Зургийн тайлбар (Заавал биш)
+                      </label>
+                      <input
+                        type="text"
+                        value={editing.imageCaption ?? ''}
+                        onChange={(e) =>
+                          setEditing({ ...editing, imageCaption: e.target.value })
+                        }
+                        placeholder="Зургийн доор харагдах тайлбар эсвэл эх сурвалж"
+                        className="w-full px-3.5 py-2 text-xs bg-[#111111] border border-[#242424] focus:border-[#2878FF] rounded-lg text-[#FFFFFF] focus:outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -736,7 +779,7 @@ export const AdminArticles: React.FC = () => {
 
               <div className="md:col-span-2">
                 <label className="block text-xs text-[#A0A0A0] mb-1.5">
-                  Нийтлэлийн үндсэн бичвэр (Хоосон мөрөөр тусгаарлана. Дэд гарчиг бол `## Гарчиг`, эшлэл бол `&gt; Эшлэл — Зохиогч`)
+                  Нийтлэлийн үндсэн бичвэр (Хоосон мөрөөр тусгаарлана. Дэд гарчиг: `## Гарчиг`, эшлэл: `&gt; Эшлэл — Зохиогч`, зураг: `![Тайлбар](URL)`)
                 </label>
                 <textarea
                   rows={9}

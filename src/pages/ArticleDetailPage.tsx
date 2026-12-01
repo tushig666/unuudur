@@ -258,6 +258,24 @@ export const ArticleDetailPage: React.FC = () => {
                     </blockquote>
                   );
                 }
+                if (block.type === 'image') {
+                  return (
+                    <figure key={idx} className="my-6 space-y-2">
+                      <div className="aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#111111] border border-[#242424]">
+                        <EditorialImage
+                          src={block.content}
+                          alt={block.caption || article.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      {block.caption && (
+                        <figcaption className="text-xs text-[#A0A0A0] leading-relaxed">
+                          {block.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  );
+                }
                 return <p key={idx}>{block.content}</p>;
               })
             ) : (
