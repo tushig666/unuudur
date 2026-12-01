@@ -211,3 +211,35 @@ export interface SystemStatus {
   supabaseServiceRolePresent: boolean;
   databaseFile: string;
 }
+
+export interface ImportEntityCounts {
+  created: number;
+  updated: number;
+  skipped: number;
+}
+
+export interface ImportBundleSummary {
+  sources: ImportEntityCounts;
+  topics: ImportEntityCounts;
+  articles: ImportEntityCounts;
+  coverageEvents: ImportEntityCounts;
+  blindspots: ImportEntityCounts;
+  digestItems: ImportEntityCounts;
+}
+
+export interface ImportBundlePayload {
+  sources: SourcePublication[];
+  topics: TrendingTopic[];
+  articles: Article[];
+  coverageEvents: CoverageEvent[];
+  blindspots: BlindspotEvent[];
+  digestItems: DailyDigestItem[];
+}
+
+export interface ImportEditorialBundleResponse {
+  ok: boolean;
+  storageMode?: SystemStatus['storageMode'];
+  summary?: ImportBundleSummary;
+  error?: string;
+  details?: string[];
+}

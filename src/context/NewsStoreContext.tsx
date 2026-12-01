@@ -7,6 +7,7 @@ import {
   CommentItem,
   CoverageEvent,
   DailyDigestItem,
+  ImportEditorialBundleResponse,
   SiteSettings,
   SourcePublication,
   SystemStatus,
@@ -75,6 +76,10 @@ interface NewsStoreContextValue {
   adminArticles: Article[];
   adminSources: SourcePublication[];
   adminComments: CommentItem[];
+  adminTopics: TrendingTopic[];
+  adminCoverageEvents: CoverageEvent[];
+  adminBlindspots: BlindspotEvent[];
+  adminDigestItems: DailyDigestItem[];
   adminTotalSiteViews: number;
   adminAnalytics: AnalyticsBenchmarkData | null;
   adminSystemStatus: SystemStatus | null;
@@ -119,6 +124,7 @@ interface NewsStoreContextValue {
     onProgress?: (percent: number) => void
   ) => Promise<UploadArticleImageResult>;
   deleteUploadedArticleImage: (url: string) => Promise<boolean>;
+  importEditorialBundle: (rawPayload: unknown) => Promise<ImportEditorialBundleResponse>;
 }
 
 const NewsStoreContext = createContext<NewsStoreContextValue | null>(null);
@@ -193,6 +199,10 @@ export const NewsStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [adminArticles, setAdminArticles] = useState<Article[]>([]);
   const [adminSources, setAdminSources] = useState<SourcePublication[]>([]);
   const [adminComments, setAdminComments] = useState<CommentItem[]>([]);
+  const [adminTopics, setAdminTopics] = useState<TrendingTopic[]>([]);
+  const [adminCoverageEvents, setAdminCoverageEvents] = useState<CoverageEvent[]>([]);
+  const [adminBlindspots, setAdminBlindspots] = useState<BlindspotEvent[]>([]);
+  const [adminDigestItems, setAdminDigestItems] = useState<DailyDigestItem[]>([]);
   const [adminTotalSiteViews, setAdminTotalSiteViews] = useState<number>(0);
   const [adminAnalytics, setAdminAnalytics] = useState<AnalyticsBenchmarkData | null>(null);
   const [adminSystemStatus, setAdminSystemStatus] = useState<SystemStatus | null>(null);
@@ -254,6 +264,10 @@ export const NewsStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setAdminArticles([]);
     setAdminSources([]);
     setAdminComments([]);
+    setAdminTopics([]);
+    setAdminCoverageEvents([]);
+    setAdminBlindspots([]);
+    setAdminDigestItems([]);
     setAdminTotalSiteViews(0);
     setAdminAnalytics(null);
     setAdminSystemStatus(null);
@@ -278,6 +292,10 @@ export const NewsStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setAdminArticles(data.articles ?? []);
       setAdminSources(data.sources ?? []);
       setAdminComments(data.comments ?? []);
+      setAdminTopics(data.topics ?? []);
+      setAdminCoverageEvents(data.coverageEvents ?? []);
+      setAdminBlindspots(data.blindspots ?? []);
+      setAdminDigestItems(data.digestItems ?? []);
       setAdminTotalSiteViews(data.totalSiteViews ?? 0);
       setAdminAnalytics(data.analytics ?? null);
       setAdminSystemStatus(data.systemStatus ?? null);
@@ -960,6 +978,10 @@ export const NewsStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setAdminArticles(data.articles ?? []);
     setAdminSources(data.sources ?? []);
     setAdminComments(data.comments ?? []);
+    setAdminTopics(data.topics ?? []);
+    setAdminCoverageEvents(data.coverageEvents ?? []);
+    setAdminBlindspots(data.blindspots ?? []);
+    setAdminDigestItems(data.digestItems ?? []);
     setAdminTotalSiteViews(data.totalSiteViews ?? 0);
     setAdminAnalytics(data.analytics ?? null);
     setAdminSystemStatus(data.systemStatus ?? null);
@@ -968,6 +990,56 @@ export const NewsStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     showToast('Анхны жишээ өгөгдөл сэргээгдлээ.', 'info');
     return true;
   }, [adminFetch, loadPublicBootstrap, showToast]);
+
+  const importEditorialBundle = useCallback(
+    async (rawPayload: unknown): Promise<ImportEditorialBundleResponse> => {
+      try {
+        const res = await adminFetch('/api/admin/import', {
+          method: 'POST',
+          body: JSON.stringify(rawPayload),
+        });
+        if (!res) {
+          return {
+            ok: false,
+            error: 'Админ сесси баталгаажаагүй эсвэл хугацаа дууссан байна. Дахин нэвтэрнэ үү.',
+          };
+        }
+
+        let data: ImportEditorialBundleResponse = { ok: false };
+        try {
+          data = (await res.json()) as ImportEditorialBundleResponse;
+        } catch {
+          data = { ok: false, error: `Серверээс хүчингүй хариу ирлээ (HTTP ${res.status}).` };
+        }
+
+        if (!res.ok || !data.ok) {
+          const errorMsg = data.error || `Импорт амжилтгүй боллоо (HTTP ${res.status}).`;
+          showToast(errorMsg, 'error');
+          return {
+            ok: false,
+            error: errorMsg,
+            details: Array.isArray(data.details) ? data.details : undefined,
+          };
+        }
+
+        await Promise.all([refreshAdminDashboard(), loadPublicBootstrap()]);
+        showToast('Редакцийн JSON багц серверт амжилттай импортлогдлоо.', 'success');
+        return {
+          ok: true,
+          storageMode: data.storageMode,
+          summary: data.summary,
+        };
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? `Сүлжээний алдаа: ${err.message}`
+            : 'Сервертэй холбогдох үед алдаа гарлаа.';
+        showToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
+    },
+    [adminFetch, loadPublicBootstrap, refreshAdminDashboard, showToast]
+  );
 
   const publishedArticles = useMemo(
     () => articles.filter((a) => a.status === 'published'),
@@ -1008,6 +1080,10 @@ export const NewsStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     adminArticles,
     adminSources,
     adminComments,
+    adminTopics,
+    adminCoverageEvents,
+    adminBlindspots,
+    adminDigestItems,
     adminTotalSiteViews,
     adminAnalytics,
     adminSystemStatus,
@@ -1042,6 +1118,7 @@ export const NewsStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     resetDemoDatabase,
     uploadArticleImage,
     deleteUploadedArticleImage,
+    importEditorialBundle,
   };
 
   return <NewsStoreContext.Provider value={value}>{children}</NewsStoreContext.Provider>;

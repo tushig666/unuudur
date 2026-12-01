@@ -5,6 +5,7 @@ import {
   BarChart3,
   Building2,
   FileText,
+  FileUp,
   FolderTree,
   LayoutDashboard,
   Lock,
@@ -20,6 +21,7 @@ import { BrandMark } from '../components/ui/BrandMark';
 import { AdminOverview } from './AdminOverview';
 import { AdminArticles } from './AdminArticles';
 import { AdminSources } from './AdminSources';
+import { AdminJsonImport } from './AdminJsonImport';
 import {
   AdminBreaking,
   AdminCategories,
@@ -30,6 +32,7 @@ import {
 type AdminTab =
   | 'overview'
   | 'articles'
+  | 'import'
   | 'sources'
   | 'categories'
   | 'comments'
@@ -46,6 +49,7 @@ const NAV_ITEMS: {
 }[] = [
   { key: 'overview', to: '/admin', label: 'Ерөнхий тойм', icon: LayoutDashboard, end: true },
   { key: 'articles', to: '/admin/articles', label: 'Нийтлэлүүд', icon: FileText },
+  { key: 'import', to: '/admin/import', label: 'JSON Импорт', icon: FileUp },
   { key: 'sources', to: '/admin/sources', label: 'Эх сурвалжууд', icon: Building2 },
   { key: 'categories', to: '/admin/categories', label: 'Ангиллууд', icon: FolderTree },
   { key: 'comments', to: '/admin/comments', label: 'Сэтгэгдэл', icon: MessageSquare },
@@ -57,6 +61,7 @@ const NAV_ITEMS: {
 function resolveTabFromPath(pathname: string): AdminTab {
   const clean = pathname.replace(/\/+$/, '');
   if (clean === '/admin/articles') return 'articles';
+  if (clean === '/admin/import') return 'import';
   if (clean === '/admin/sources') return 'sources';
   if (clean === '/admin/categories') return 'categories';
   if (clean === '/admin/comments') return 'comments';
@@ -361,6 +366,7 @@ export const AdminDashboard: React.FC = () => {
         <main className="p-5 sm:p-8 flex-1">
           {activeTab === 'overview' && <AdminOverview />}
           {activeTab === 'articles' && <AdminArticles />}
+          {activeTab === 'import' && <AdminJsonImport />}
           {activeTab === 'sources' && <AdminSources />}
           {activeTab === 'categories' && <AdminCategories />}
           {activeTab === 'comments' && <AdminComments />}
