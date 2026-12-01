@@ -92,7 +92,7 @@ create table if not exists public.trending_topics (
   category text not null check (
     category in (
       'mongolia', 'world', 'politics', 'economy', 'business',
-      'technology', 'society', 'science', 'sports', 'culture'
+      'technology', 'society', 'science', 'sports', 'culture', 'hov-jiv'
     )
   ),
   article_count integer not null default 0 check (article_count >= 0),
@@ -109,7 +109,7 @@ create table if not exists public.coverage_events (
   category text not null check (
     category in (
       'mongolia', 'world', 'politics', 'economy', 'business',
-      'technology', 'society', 'science', 'sports', 'culture'
+      'technology', 'society', 'science', 'sports', 'culture', 'hov-jiv'
     )
   ),
   updated_at timestamptz not null default now(),
@@ -129,7 +129,7 @@ create table if not exists public.blindspots (
   category text not null check (
     category in (
       'mongolia', 'world', 'politics', 'economy', 'business',
-      'technology', 'society', 'science', 'sports', 'culture'
+      'technology', 'society', 'science', 'sports', 'culture', 'hov-jiv'
     )
   ),
   blindspot_type text not null check (
@@ -474,7 +474,7 @@ begin
     v_cat := v_item->>'category';
     if v_cat not in (
       'mongolia', 'world', 'politics', 'economy', 'business',
-      'technology', 'society', 'science', 'sports', 'culture'
+      'technology', 'society', 'science', 'sports', 'culture', 'hov-jiv'
     ) then
       raise exception 'Invalid article category: %', v_cat;
     end if;

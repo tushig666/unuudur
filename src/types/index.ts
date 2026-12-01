@@ -8,7 +8,8 @@ export type CategorySlug =
   | 'society'
   | 'science'
   | 'sports'
-  | 'culture';
+  | 'culture'
+  | 'hov-jiv';
 
 export interface CategoryMeta {
   slug: CategorySlug;

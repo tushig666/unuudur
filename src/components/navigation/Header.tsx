@@ -216,6 +216,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
               >
                 Урлаг, соёл
               </Link>
+              <Link
+                to="/category/hov-jiv"
+                className="text-[#A0A0A0] hover:text-[#FFFFFF] transition-colors whitespace-nowrap shrink-0"
+              >
+                ХОВ ЖИВ
+              </Link>
             </div>
             <Link
               to="/for-you"

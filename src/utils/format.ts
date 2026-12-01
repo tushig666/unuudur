@@ -51,6 +51,11 @@ export const CATEGORIES: CategoryMeta[] = [
     label: 'Урлаг, соёл',
     description: 'Кино, театр, уран зохиол, орчин үеийн урлаг болон соёлын өв.',
   },
+  {
+    slug: 'hov-jiv',
+    label: 'ХОВ ЖИВ',
+    description: 'Олны танил хүмүүс, сошиал сенсаци, трэнд болж буй сонирхолтой үйл явдлууд.',
+  },
 ];
 
 export function getCategoryLabel(slug: CategorySlug | string): string {

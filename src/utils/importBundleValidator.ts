@@ -24,6 +24,7 @@ export const VALID_CATEGORIES = new Set<CategorySlug>([
   'science',
   'sports',
   'culture',
+  'hov-jiv',
 ]);
 
 export const VALID_LEANS = new Set<PoliticalLean>([
